@@ -218,6 +218,8 @@ static const preset_t FORMANT_PRESETS[] = {
     {"WHISPER", {0, 95, 88, 3, 50, 120, 50, 0}, {50, 90, 110, 90}, 0, 0, FX(0, 40, 30, 70), PAT(5)},
     /* a small cartoon voice: each note a syllable that opens from near U to A; play it around C4 */
     {"MINION", {127, 0, 30, 6, 75, 10, 70, 70}, {0, 45, 60, 20}, 0, 1, FX(0, 15, 15, 25), PAT(4)},
+    /* a bright toy lead: formants an octave up, every note a new vowel; play it around C5 */
+    {"TOY VOX", {32, 0, 50, 12, 85, 6, 80, 90}, {4, 70, 110, 35}, 0, 1, FX(0, 15, 15, 25), PAT(4)},
 };
 
 static const engine_t ENG_FORMANT = {
