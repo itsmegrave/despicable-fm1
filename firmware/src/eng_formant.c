@@ -216,6 +216,8 @@ static const preset_t FORMANT_PRESETS[] = {
     {"VOX LEAD", {32, 0, 0, 2, 90, 8, 72, 0}, {6, 70, 105, 55}, 0, 1, FX(0, 20, 45, 40), PAT(4)},
     {"WOW BASS", {95, 0, 68, 0, 100, 0, 80, 0}, {0, 70, 70, 30}, 0, 1, FX(10, 0, 10, 10), PAT(8)},
     {"WHISPER", {0, 95, 88, 3, 50, 120, 50, 0}, {50, 90, 110, 90}, 0, 0, FX(0, 40, 30, 70), PAT(5)},
+    /* a small cartoon voice: each note a syllable that opens from near U to A; play it around C4 */
+    {"MINION", {127, 0, 30, 6, 75, 10, 70, 70}, {0, 45, 60, 20}, 0, 1, FX(0, 15, 15, 25), PAT(4)},
 };
 
 static const engine_t ENG_FORMANT = {
