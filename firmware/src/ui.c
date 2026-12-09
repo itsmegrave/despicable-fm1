@@ -159,6 +159,7 @@ static uint8_t sync_reload;                  /* engine / preset / project / user
 
 static struct {
     uint8_t home;
+    uint8_t scope;               /* HOME shows the oscilloscope, not its dancer (home_tap; go_home: the dancer again) */
     uint8_t page;                /* index into PAGES */
     uint8_t fam_last[FAM_COUNT]; /* last page used per family */
     uint8_t bank;                /* SEQ: 16-step bank (follows the cursor) */
@@ -788,9 +789,13 @@ static void open_family(uint32_t fam)
     page_entered();
 }
 
+/* HOME's panel shows the dancer (ui_graph.c graph_dancer): the SCOPE view at its full height, until HOME is tapped */
+static int home_dancer(void) { return ui.home && !ui.scope && !home_tracks() && graph_h() == H_GRAPH; }
+
 static void go_home(void)
 {
     ui.home = 1;
+    ui.scope = 0;
     ui.plk_src = 0;                              /* (parameter locks: HOME's four) */
     ui.entry_open = 0;
     ui.hot_t = 0;
@@ -799,13 +804,16 @@ static void go_home(void)
     help_start();
 }
 
-/* HOME tapped (1.2): HOME -> MIXER (up to 1.1.5 GLO's first page) -> CLOCK (up to 1.1.5 GLO > GLOBAL) -> HOME; from any
+/* HOME tapped (1.2): HOME (its dancer -> its oscilloscope) -> MIXER (up to 1.1.5 GLO's first page) -> CLOCK (up to 1.1.5 GLO > GLOBAL) -> HOME; from any
  * other page HOME. HOME's pages are FAM_TRK's, in PAGES order, always from the first (none remembered). Held: the menu
  * (ui_input) */
 static void home_tap(void)
 {
     uint32_t i = ui.page + 1u;
-    if (ui.home) {
+    if (home_dancer()) {                              /* HOME again: the oscilloscope, then on as before */
+        ui.scope = 1;
+        ui.force = 1;
+    } else if (ui.home) {
         ui.fam_last[FAM_TRK] = 0;                     /* (open_family: the family's first, the MIXER) */
         open_family(FAM_TRK);
     } else if (cur_page()->fam == FAM_TRK && i < NPAGES && PAGES[i].fam == FAM_TRK) {

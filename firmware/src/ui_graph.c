@@ -1941,6 +1941,38 @@ static void graph_scope(uint16_t c)
     }
 }
 
+/* HOME's dancer, in place of the oscilloscope until HOME is tapped again (ui.c home_dancer): a round creature made of
+ * rounded rectangles and lines. It stands while the output is silent and dances while it sounds: on the selected
+ * track's 8th notes when the sequencer plays, else a step every 8 frames */
+static void graph_dancer(uint16_t c)
+{
+    static const int8_t DX[5] = {-5, 0, 5, 0, 0}, DY[5] = {0, -7, 0, -7, 0};
+    static const uint8_t ARM[5] = {1, 3, 2, 3, 0};      /* bit 0: the left arm up, bit 1: the right */
+    uint32_t i, on = 0, p;
+    int32_t cx = PANEL_X0 + PANEL_W / 2, by = (int32_t)cv_h - 14, x, y, k;
+    for (i = 0; i < SCOPE_N && !on; i++)
+        on = scope_buf[i] > 1500 || scope_buf[i] < -1500;
+    p = !on ? 4u : song.playing ? (TSEL->seq_idx >> 1) & 3u : (ui.frame >> 3) & 3u;
+    x = cx + DX[p];
+    y = by - 58 + DY[p];                                /* the body's top: 44 px of body on 14 px of legs */
+    cv_rect(cx - 40, by, 80, 1, T_RAISE);               /* the floor */
+    for (k = -1; k <= 1; k += 2) {                      /* left, right: a leg (the foot stays put), an antenna, an arm */
+        cv_line_t(x + 12 * k, y + 42, cx + 14 * k, by, c, 3);
+        cv_line_t(x + 10 * k, y + 2, x + 16 * k - DX[p], y - 10, c, 2);
+        cv_rrect(x + 16 * k - DX[p] - 3, y - 14, 6, 6, -3, c, T_SURF);
+        cv_line_t(x + 26 * k, y + 22, x + 43 * k, (ARM[p] >> (k > 0)) & 1 ? y + 4 : y + 36, c, 3);
+    }
+    cv_rrect(x - 28, y, 56, 44, -20, c, T_SURF);        /* the body */
+    for (k = -1; k <= 1; k += 2) {                      /* the eyes look the way it leans */
+        cv_rrect(x + 10 * k - 5, y + 12, 10, 10, -5, T_SURF, c);
+        cv_rect(x + 10 * k - 1 + DX[p] / 3, y + 16, 3, 3, c);
+    }
+    if (on)                                             /* singing along */
+        cv_rrect(x - 6, y + 27, 12, 8, -4, T_SURF, c);
+    else
+        cv_rect(x - 6, y + 30, 12, 2, T_SURF);
+}
+
 /* SONG is a playing order of the four stored project patterns. Letters match
  * PROJECT A..D; loading a project still restores its sound, SONG borrows steps. */
 /* SONG as a timeline (song_layout), four tall lanes (T1 at the top, each led by its track's cushion, the selected
@@ -2264,7 +2296,8 @@ static void draw_graph(void)
         graph_ht = 100;
     } else if (ui.home) {
         cv_oy = 0;
-        graph_scope(c);
+        if (home_dancer()) graph_dancer(c);
+        else graph_scope(c);
     } else {
         switch (pg->graph) {
         case GR_ADSR:

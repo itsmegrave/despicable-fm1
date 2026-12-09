@@ -2822,7 +2822,7 @@ static int test_page_cycles(void)
     for (i = 0; i < 256u; i++) {                         /* any remembered index (the old GLOBAL 25, SYSTEM 27, ..) */
         go_home(); ui.fam_last[FAM_GLO] = (uint8_t)i; open_family(FAM_GLO);
         ok &= str_eq(cur_page()->title, "SONG") && ui.fam_last[FAM_GLO] == ui.page;
-        go_home(); ui.fam_last[FAM_TRK] = (uint8_t)i; press(B_HOME);
+        go_home(); ui.fam_last[FAM_TRK] = (uint8_t)i; press(B_HOME); press(B_HOME);
         ok &= cur_page()->graph == GR_TRK && !ui.home;
     }
     bad += check("1.2: a remembered page no longer in its family (or none) lands on the family's first; GLO always SONG, "
@@ -2929,8 +2929,12 @@ static int test_product_ux(void)
     ui.menu_sel = MI_ABOUT; press(B_OCTUP); press(B_REC);
     bad += check("REC in ABOUT does nothing (the document and its scroll stay)",
                  ui.menu == 2 && !ui.menu_scroll && song.rec == 0 && !transport_req);
-    ui_power_on(); press(B_HOME);
-    bad += check("1.2: HOME tapped on HOME opens the four-channel MIXER", cur_page()->graph == GR_TRK && !ui.home &&
+    ui_power_on();
+    bad += check("power-on: HOME shows its dancer", home_dancer());
+    press(B_HOME);
+    bad += check("HOME tapped on HOME: the oscilloscope in place of its dancer", ui.home && ui.scope && !home_dancer());
+    press(B_HOME);
+    bad += check("1.2: HOME tapped on HOME (its oscilloscope) opens the four-channel MIXER", cur_page()->graph == GR_TRK && !ui.home &&
                  cur_fam() == FAM_TRK && FAM_BTN[cur_fam()] == B_HOME);
     int16_t len = TSEL->p[P_SLEN], send = TSEL->p[P_REV];
     turn(EN_K3, 1);
@@ -2955,7 +2959,9 @@ static int test_product_ux(void)
         song.g[G_CLOCK] = clk;
     }
     press(B_HOME);
-    ok &= ui.home && !ui.menu;
+    ok &= ui.home && !ui.menu && home_dancer();          /* (back on HOME: its dancer again) */
+    press(B_HOME);
+    ok &= ui.home && ui.scope;
     press(B_HOME);
     ok &= cur_page()->graph == GR_TRK;
     go_title("ENV"); press(B_HOME);
@@ -8247,7 +8253,7 @@ static int test_bpm_lock(void)
     bad += check("#58 BPM LOCK ON: SELECT leaves the tempo on HOME and the pages, \"BPM LOCKED\" once per turn burst", ok);
 
     /* ON: HOME > CLOCK's BPM knob (up to 1.1.5 GLO > GLOBAL's) */
-    go_home(); press(B_HOME); press(B_HOME); frame();   /* (HOME > MIXER > CLOCK) */
+    go_home(); press(B_HOME); press(B_HOME); press(B_HOME); frame();   /* (HOME: its scope > MIXER > CLOCK) */
     b0 = song.g[G_BPM];
     turn(EN_K1, 1);
     ok = str_eq(cur_page()->title, "CLOCK") && cur_page()->id[0] == G_BPM && song.g[G_BPM] == b0 + 1;
